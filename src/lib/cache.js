@@ -19,16 +19,16 @@ function openDb() {
   });
 }
 
-export async function cacheGet(doi) {
-  if (!doi) return null;
+export async function cacheGet(key, ttlMs = TTL_MS) {
+  if (!key) return null;
   const db = await openDb();
   return new Promise((resolve) => {
     const tx = db.transaction(STORE, "readonly");
-    const req = tx.objectStore(STORE).get(doi);
+    const req = tx.objectStore(STORE).get(key);
     req.onsuccess = () => {
       const v = req.result;
       if (!v) return resolve(null);
-      if (Date.now() - v.ts > TTL_MS) return resolve(null);
+      if (Date.now() - v.ts > ttlMs) return resolve(null);
       resolve(v.result);
     };
     req.onerror = () => resolve(null);

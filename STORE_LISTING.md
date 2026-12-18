@@ -8,50 +8,75 @@ not render Markdown.
 
 ## Single purpose
 
-Find a freely available preprint version of the journal article you are
-viewing.
+Find free preprints or open-access PDFs for paywalled journal articles, link
+preprints to their peer-reviewed published versions, and show scholarly
+citation and retraction context.
 
 ---
 
 ## Short description (≤132 chars)
 
-> Finds the freely available preprint version of paywalled journal articles.
+> Finds free preprints or PDFs for paywalled papers, links preprints to peer-reviewed articles, and surfaces citations & retractions.
 
-(That is 70 chars. Below are alternates if you want a different angle.)
-
-- _Skip the paywall: finds the preprint version of the journal article you're reading._ (82 chars)
-- _Detects whether a paper is open access, and if not, finds a free preprint._ (76 chars)
+(131 chars.)
 
 ---
 
 ## Detailed description
 
-> Find Preprint is a small, focused tool for researchers, students, and
-> anyone who hits a paywall when trying to read a scientific paper.
+> Find Preprint is a focused companion for researchers, students, and anyone
+> reading scientific papers in Chrome.
 >
-> When you open a journal article in Chrome, Find Preprint:
+> On a journal article or PubMed page:
 >
-> - Detects the article's DOI from the page metadata.
-> - Checks whether the article is open access (via Unpaywall).
-> - If the article is paywalled, searches a chain of public scholarly
->   APIs for a freely available preprint: Crossref, bioRxiv / medRxiv,
->   Europe PMC, and Semantic Scholar. As a last resort it does a fuzzy
->   title search for posted-content matches.
-> - Shows the result in a small popup and on the toolbar badge.
-> - Optionally injects a slim banner at the top of paywalled pages
->   when a preprint is found, with a one-click link to open it.
+> - Detects the article's DOI or PubMed PMID from page metadata.
+> - Checks whether the paper is open access (via Unpaywall and OpenAlex).
+> - If it is paywalled, searches Crossref, OpenAlex, bioRxiv / medRxiv,
+>   Europe PMC, and Semantic Scholar for a freely available preprint or a
+>   green open-access PDF (PubMed Central / institutional repository).
+> - Optionally adds a one-click button to open paywalled articles through your
+>   university library proxy (EZproxy / OpenAthens).
+> - Injects a slim, dismissible banner at the top of paywalled pages when a
+>   free preprint or PDF is found.
 >
-> Three possible outcomes:
+> On a preprint page (bioRxiv, medRxiv, openRxiv, arXiv, ChemRxiv, Research
+> Square, OSF, SSRN, and more):
 >
-> - OA badge (green): the article is already open access.
-> - PP badge (blue): the article is paywalled, but a preprint is
->   available.
-> - Lock badge (red): the article is paywalled and no preprint was
->   found.
+> - Recognizes that you are viewing the preprint and searches for the
+>   peer-reviewed published version.
+> - Alerts you when a newer version of the preprint has been posted.
+> - Lets you compare preprint vs. published abstracts right in the popup and
+>   jump to PreprintPaperTracker for bioRxiv-matched pairs.
 >
-> Results are cached locally for 30 days so the same paper is not
-> looked up twice. The extension contacts external services only when a
-> scholarly DOI is found on the page; otherwise it does nothing.
+> Research context built into the popup:
+>
+> - Impact & popularity: citation counts, 5-year citation trend sparkline,
+>   OpenAlex field-normalized rank (Top 1% / Top 10%) and FWCI, Semantic
+>   Scholar influential citations, and Hugging Face Papers upvotes & code links
+>   for arXiv papers.
+> - Integrity alerts: flags retractions, withdrawals, expressions of concern,
+>   and corrections using Crossref (including Retraction Watch), OpenAlex, and
+>   Europe PMC, plus quick links to open peer reviews, PubPeer, and Sciety.
+> - One-click citations: copy BibTeX, APA 7th, or RIS (defaulting to the
+>   peer-reviewed version on published preprints).
+> - Inline list badges: compact citation, preprint, free PDF, published, and
+>   retraction pills on PubMed search, Google Scholar, bioRxiv/medRxiv
+>   listings, and article reference lists (toggleable in Settings).
+>
+> Toolbar badge states:
+>
+> - RET (crimson): retraction notice recorded.
+> - PUB (teal): viewing a preprint whose peer-reviewed version is published.
+> - PRE (slate): viewing a preprint with no published version found yet.
+> - OA (green): article is open access.
+> - PP (blue): paywalled article with a free preprint available.
+> - PDF (green): paywalled article with a free PDF / PMC copy available.
+> - Lock (red): paywalled article with no free copy found.
+>
+> Results are cached locally in IndexedDB so the same paper is not queried
+> repeatedly. Only scholarly identifiers (DOI, arXiv ID, PMID, or scholarly
+> title on ID-less paper pages) leave the browser. No analytics, no telemetry,
+> no user tracking.
 >
 > Open source (MIT) at https://github.com/rustlab1/find-preprint-extension.
 > Privacy policy: see the link in the listing or the repository.
@@ -62,9 +87,6 @@ viewing.
 
 > Productivity
 
-(Alternate: "Accessibility" if you want to position around access to
-research, but Productivity is more discoverable.)
-
 ---
 
 ## Permission justifications
@@ -72,41 +94,48 @@ research, but Productivity is more discoverable.)
 Chrome will ask why each permission is needed. Use the wording below.
 
 ### `storage`
-> Used to cache scholarly metadata lookups in the browser's IndexedDB
-> for 30 days (so the same paper is not queried repeatedly), and to
-> persist user settings such as the banner toggle and the list of
-> domains where the user has dismissed the banner. No data leaves the
-> browser via this permission.
+> Used to cache scholarly metadata lookups in IndexedDB (reducing repeated API
+> calls), store per-tab lookup state in `chrome.storage.session`, and persist
+> user settings (polite-pool email, optional OpenAlex API key, optional library
+> proxy prefix, banner/list-badge toggles, and dismissed domains) in
+> `chrome.storage.sync`. No data leaves the browser via this permission.
 
 ### `activeTab`
-> Used by the toolbar popup to read the active tab's id so the popup
-> can display the lookup result for the page the user is currently
-> viewing. The permission is only invoked when the user clicks the
-> extension icon.
+> Used by the toolbar popup to read the active tab's id and URL so the popup
+> can display lookup results, trigger a manual refresh, or build a library
+> proxy link when the user clicks the extension icon.
 
-### Host permissions (`api.unpaywall.org`, `api.crossref.org`, `api.biorxiv.org`, `www.ebi.ac.uk/europepmc/*`, `api.semanticscholar.org`, `export.arxiv.org`)
-> The extension sends only the article DOI (and in the title-fallback
-> case, the article title and first author) to these public scholarly
-> APIs to determine open-access status and find linked preprints. No
-> page content, browsing history, or user identifier is sent. Each
-> service is required to obtain a different piece of information that
-> the others do not provide:
+### Host permissions (`api.unpaywall.org`, `api.crossref.org`, `api.biorxiv.org`, `www.ebi.ac.uk/europepmc/*`, `api.semanticscholar.org`, `export.arxiv.org`, `api.openalex.org`, `huggingface.co/api/papers/*`)
+> The extension sends only scholarly identifiers (DOI, arXiv ID, or PMID — or
+> article title and first author when a scholarly page lacks an ID) to these
+> public APIs. No page content, browsing history, or user identifier is sent.
+> Each service provides information the others do not:
 >
-> - Unpaywall: open-access status of the article.
-> - Crossref: preprint relations and authoritative metadata.
-> - bioRxiv / medRxiv: direct published-DOI to preprint-DOI mapping.
-> - Europe PMC: preprint links via comment-correction relations,
->   resolving Europe PMC internal preprint ids to real DOIs.
-> - Semantic Scholar: arXiv ids surfaced via externalIds.
-> - arXiv: required only as a redirect target for already-known arXiv ids.
+> - Unpaywall: authoritative open-access status and repository PDF locations.
+> - Crossref: preprint/published relations, Retraction Watch and correction
+>   notices (`updated-by`), open peer-review links (`has-review`), and full
+>   bibliographic metadata.
+> - OpenAlex: OA/preprint locations, field-normalized citation percentiles,
+>   FWCI, yearly citation trends, retraction flags, abstracts, and single-call
+>   batched lookups for search and reference-list pills.
+> - bioRxiv / medRxiv: direct published↔preprint DOI mapping, preprint version
+>   history, and preprint abstracts.
+> - Europe PMC: PMID resolution, PubMed Central full text, preprint links, and
+>   comment/retraction notices.
+> - Semantic Scholar: arXiv ID mapping, open-access PDFs, and influential
+>   citation counts.
+> - arXiv: published journal DOI, latest version number, and abstract for arXiv
+>   preprints.
+> - Hugging Face Papers: community upvotes, discussion counts, and linked code
+>   repositories for arXiv papers (queried only when an arXiv ID is present).
 
 ### Content script match `<all_urls>`
-> Scholarly articles are hosted on thousands of publisher domains; a
-> hard-coded list would silently fail on any unlisted publisher. The
-> content script bails immediately on pages that do not expose
-> scholarly metadata (citation_doi meta tag, DC.Identifier, JSON-LD
-> ScholarlyArticle, or a /doi/ URL pattern). No data is sent to any
-> server until a DOI is detected.
+> Scholarly articles and preprints are hosted on thousands of publisher and
+> institutional domains; a hard-coded list would silently fail on unlisted
+> venues. The content script checks for scholarly metadata (citation_doi,
+> citation_arxiv_id, citation_pmid, DC.Identifier, JSON-LD ScholarlyArticle,
+> scholarly URL patterns, or supported search/reference lists) and bails
+> immediately on all other pages without contacting any external service.
 
 ---
 
@@ -115,12 +144,14 @@ Chrome will ask why each permission is needed. Use the wording below.
 When prompted, declare:
 
 - "What user data does your extension collect or use?"
-  > **Website content** — limited to scholarly metadata (DOI, title,
-  > authors) extracted only from journal article pages.
+  > **Website content** — limited to scholarly metadata (DOI, arXiv ID, PMID,
+  > and on ID-less scholarly pages the title and authors) extracted only from
+  > scholarly article, preprint, and search/reference list pages.
 - "How is the data used?"
-  > To look up open-access status and find a preprint version of the
-  > article. Data is sent only to the public scholarly APIs listed in
-  > the privacy policy.
+  > To check open-access status, find linked preprints or peer-reviewed
+  > versions, display citation/retraction metadata, and render inline list
+  > badges. Data is sent only to the public scholarly APIs listed in the
+  > privacy policy.
 - "Is the data sold or transferred to third parties?"
   > **No.**
 - "Is the data used or transferred for purposes unrelated to the
@@ -134,11 +165,7 @@ When prompted, declare:
 
 ## Privacy policy URL
 
-After committing `PRIVACY.md`, use the GitHub raw or rendered URL:
-
 > https://github.com/rustlab1/find-preprint-extension/blob/main/PRIVACY.md
-
-(Or, if you enable GitHub Pages later, swap to the Pages URL.)
 
 ---
 
@@ -153,19 +180,10 @@ After committing `PRIVACY.md`, use the GitHub raw or rendered URL:
 The store requires 1–5 screenshots, each 1280×800 or 640×400 PNG/JPEG.
 Suggested set:
 
-1. Toolbar badge on a Nature article (PP, paywalled with preprint).
-2. Popup expanded, showing "Open preprint" button and source list.
-3. Banner injected at top of paywalled page.
-4. OA case: popup showing "This article is open access".
-5. Settings page.
-
-Take these once the extension is loaded locally; macOS Cmd-Shift-4 with
-window selection works at the right size if you scale Chrome to 1280px
-wide.
-
----
-
-## Promo tile (optional, 440×280)
-
-A simple lockup of the icon plus the words "Find the preprint" on a blue
-background works. Optional; the listing is fine without it.
+1. Paywalled Nature article with `PP` badge, popup showing preprint, citation
+   sparkline, abstract diff, and BibTeX/APA/RIS buttons.
+2. bioRxiv preprint page with `PUB` badge and popup linking to the
+   peer-reviewed version + PreprintPaperTracker link.
+3. Retracted paper showing crimson `RET` badge and retraction alert banner.
+4. PubMed search results with inline citation, preprint, and free-PDF pills.
+5. Settings page (library proxy, OpenAlex key, and toggles).

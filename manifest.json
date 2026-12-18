@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Find Preprint",
-  "version": "0.1.0",
-  "description": "On a journal article page, finds a freely available preprint version. Useful for paywalled papers.",
+  "version": "0.2.0",
+  "description": "Finds free preprints or PDFs for paywalled papers, links preprints to peer-reviewed articles, and surfaces citations & retractions.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
     "https://api.unpaywall.org/*",
@@ -10,7 +10,9 @@
     "https://api.biorxiv.org/*",
     "https://www.ebi.ac.uk/europepmc/*",
     "https://api.semanticscholar.org/*",
-    "https://export.arxiv.org/*"
+    "https://export.arxiv.org/*",
+    "https://api.openalex.org/*",
+    "https://huggingface.co/api/papers/*"
   ],
   "background": {
     "service_worker": "src/background.js",
@@ -39,7 +41,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["src/banner.css", "src/lib/*.js"],
+      "resources": ["src/banner.css", "src/list_badges.css", "src/lib/*.js"],
       "matches": ["<all_urls>"]
     }
   ]

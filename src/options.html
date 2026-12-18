@@ -5,35 +5,74 @@
     <title>Find Preprint - Settings</title>
     <link rel="stylesheet" href="popup.css" />
     <style>
-      body { width: 460px; }
-      label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 12px; }
-      input[type="text"], input[type="email"] {
+      body { width: 500px; max-height: none; overflow: visible; }
+      label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 12px; }
+      label.check { font-weight: 500; display: flex; align-items: flex-start; gap: 7px; cursor: pointer; }
+      label.check input { margin-top: 2px; }
+      input[type="text"], input[type="email"], input[type="url"] {
         width: 100%; padding: 6px 8px; box-sizing: border-box;
         border: 1px solid #ccc; border-radius: 4px; font-size: 13px;
       }
-      .help { color: #666; font-size: 11px; margin-top: 4px; }
-      .row.actions { margin-top: 16px; }
-      #status { margin-left: 10px; color: #1e7d34; font-size: 12px; }
+      .help { color: #666; font-size: 11px; margin-top: 4px; line-height: 1.4; }
+      .group { border-top: 1px solid #eee; margin-top: 14px; padding-top: 4px; }
+      .row.actions { margin-top: 18px; }
+      #status { margin-left: 8px; color: #1e7d34; font-size: 12px; }
+      #status.error { color: #b71c1c; }
     </style>
   </head>
   <body>
     <div id="root">
-      <h2 style="margin: 0 0 12px 0; font-size: 16px;">Find Preprint - Settings</h2>
+      <h2 style="margin: 0 0 10px 0; font-size: 16px;">Find Preprint - Settings</h2>
 
-      <label for="email">Unpaywall email</label>
+      <label for="email">Unpaywall &amp; OpenAlex contact email</label>
       <input id="email" type="email" placeholder="you@example.com" />
       <div class="help">
-        Required by the Unpaywall API as a polite-pool contact. Not used for tracking.
-        It is sent to api.unpaywall.org with each lookup.
+        Sent as a polite-pool contact to api.unpaywall.org and api.openalex.org. Not used for tracking.
       </div>
 
-      <label>
-        <input id="banner" type="checkbox" />
-        Show banner on paywalled pages when a preprint is found
-      </label>
+      <label for="openalex-key">OpenAlex API key (optional)</label>
+      <input id="openalex-key" type="text" placeholder="Leave blank to use free default access" autocomplete="off" />
       <div class="help">
-        The banner only appears when the page is paywalled and a preprint exists.
-        Dismissing it hides the banner on that domain for 30 days.
+        Single article lookups work without a key. Adding a free key from
+        <a href="https://openalex.org/settings/api" target="_blank" rel="noopener noreferrer">openalex.org</a>
+        increases daily quota for list-page batch badges.
+      </div>
+
+      <label for="proxy-prefix">Library proxy URL prefix (optional)</label>
+      <input id="proxy-prefix" type="url" placeholder="https://ezproxy.example.edu/login?url=" />
+      <div class="help">
+        Adds an "Open via library proxy" button in the popup for paywalled articles. Supports EZproxy
+        prefixes, OpenAthens redirectors, or templates containing <code>{url}</code>.
+      </div>
+
+      <div class="group">
+        <label class="check">
+          <input id="banner" type="checkbox" />
+          <span>Show banner on paywalled pages when a preprint or free PDF is found</span>
+        </label>
+        <div class="help">
+          Only appears on paywalled pages when an alternative free copy exists. Dismissing hides
+          the banner on that domain for 30 days.
+        </div>
+
+        <label class="check">
+          <input id="retraction-banner" type="checkbox" />
+          <span>Show warning banner on retracted articles</span>
+        </label>
+        <div class="help">
+          Displays a dismissible top banner when Crossref (Retraction Watch), OpenAlex, or Europe PMC
+          flags a paper as retracted.
+        </div>
+
+        <label class="check">
+          <input id="list-badges" type="checkbox" />
+          <span>Show inline badges on search &amp; reference lists</span>
+        </label>
+        <div class="help">
+          Adds compact citation, open-access, preprint, peer-reviewed, and retraction pills on PubMed
+          search results, Google Scholar, bioRxiv/medRxiv listings, and article reference lists using
+          batched OpenAlex requests.
+        </div>
       </div>
 
       <div class="row actions">
