@@ -1,24 +1,56 @@
 const DEFAULTS = {
   email: "find.the.preprint@gmail.com",
+  openAlexApiKey: "",
+  proxyPrefix: "",
   bannerEnabled: true,
+  retractionBannerEnabled: true,
+  listBadgesEnabled: true,
 };
 
-function setStatus(msg) {
+let statusTimer = null;
+
+function setStatus(msg, isError = false) {
   const s = document.getElementById("status");
   s.textContent = msg;
-  setTimeout(() => { s.textContent = ""; }, 1500);
+  s.className = isError ? "error" : "";
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => {
+    s.textContent = "";
+    s.className = "";
+  }, 2200);
 }
 
 async function load() {
   const o = await chrome.storage.sync.get(DEFAULTS);
   document.getElementById("email").value = o.email || "";
-  document.getElementById("banner").checked = !!o.bannerEnabled;
+  document.getElementById("openalex-key").value = o.openAlexApiKey || "";
+  document.getElementById("proxy-prefix").value = o.proxyPrefix || "";
+  document.getElementById("banner").checked = Boolean(o.bannerEnabled);
+  document.getElementById("retraction-banner").checked = o.retractionBannerEnabled !== false;
+  document.getElementById("list-badges").checked = o.listBadgesEnabled !== false;
 }
 
 async function save() {
   const email = document.getElementById("email").value.trim();
+  const openAlexApiKey = document.getElementById("openalex-key").value.trim();
+  const proxyPrefix = document.getElementById("proxy-prefix").value.trim();
   const bannerEnabled = document.getElementById("banner").checked;
-  await chrome.storage.sync.set({ email, bannerEnabled });
+  const retractionBannerEnabled = document.getElementById("retraction-banner").checked;
+  const listBadgesEnabled = document.getElementById("list-badges").checked;
+
+  if (proxyPrefix && !/^https?:\/\//i.test(proxyPrefix)) {
+    setStatus("Library proxy URL must start with http:// or https://", true);
+    return;
+  }
+
+  await chrome.storage.sync.set({
+    email,
+    openAlexApiKey,
+    proxyPrefix,
+    bannerEnabled,
+    retractionBannerEnabled,
+    listBadgesEnabled,
+  });
   setStatus("Saved");
 }
 

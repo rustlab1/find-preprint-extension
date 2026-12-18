@@ -38,6 +38,12 @@
   line-height: 1;
   padding: 0 4px;
 }
+#find-preprint-banner.fpb-retracted {
+  background: #b71c1c;
+}
+#find-preprint-banner.fpb-oa {
+  background: #2e7d32;
+}
 #find-preprint-banner .fpb-close:hover {
   opacity: 0.8;
 }
